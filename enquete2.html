@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<title>Enquête - Deel 2</title>
+
+<style>
+@font-face {
+  font-family: 'Sortelo';
+  src: url('assets/fonts/Sortelo-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+body {
+  margin: 0;
+  font-family: 'Open Sans', sans-serif;
+  background-color: #e6dddd;
+  background-image: url("background pattern/Middel 2.png");
+  background-repeat: repeat;
+  background-size: 210px; /* Patroon dichter op elkaar (-50px) */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+@media (min-width: 768px) {
+  body { background-size: 310px; }
+}
+
+.app { background: white; width: 100%; max-width: 402px; min-height: 100vh; }
+
+/* HEADER - Fikst het afknippen van knoppen */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  padding: 15px 20px;
+  background-color: #F1F2F2;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 15px;
+}
+
+.logo-link { display: inline-flex; align-items: center; }
+.logo-img { height: 40px; width: auto; transition: transform 0.3s ease; cursor: pointer; }
+.logo-img:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap; /* Voorkomt wegsnijden aan de randen */
+}
+
+.nav a {
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: white;
+  background: #735fa5;
+  padding: 10px 18px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.nav a:hover { transform: translateY(-1px); background: #624d93; }
+
+.content { text-align: center; padding: 10px 20px 40px; }
+h1, h2 { font-family: 'Sortelo', cursive; font-weight: 400; letter-spacing: 1px; }
+h1 { font-size: 64px; margin-top: 10px; margin-bottom: 10px; line-height: 1.1; }
+h2 { font-size: 40px; margin-top: 0; }
+p, .helper-text, .checkbox-item, button, input, label { font-family: 'Open Sans', sans-serif; }
+
+.progress-container { width: 90%; max-width: 362px; height: 28px; background: #E6E6E6; border-radius: 30px; margin: 25px auto; overflow: hidden; }
+.progress-bar { height: 100%; width: 0%; background: #70bc87; border-radius: 30px; transition: width 0.4s ease; }
+
+.question {
+  display: none;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+.question.active {
+  display: block;
+  visibility: visible;
+  height: auto;
+  overflow: visible;
+}
+
+.question:not(.active) {
+  display: none !important;
+}
+.cards-container { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+.card { height: 140px; border-radius: 15px; background: #eee; cursor: pointer; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; transition: transform 0.2s ease, border 0.2s ease; }
+.card img { max-width: 80%; max-height: 80%; transition: transform 0.2s ease; }
+.card.selected { border: 2px solid #70bc87; transform: scale(1.08); background: #dcdcdc; }
+
+.woorden-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 0;
+  padding: 5px;
+
+  overflow: hidden !important;
+
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: #eee;
+  padding: 12px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 15px;
+  border: 2px solid transparent;
+
+  overflow: hidden;
+}
+
+.woorden-container::-webkit-scrollbar {
+  display: none;
+}
+
+.woorden-container {
+  scrollbar-width: none;
+}
+.checkbox-item:hover { background: #dcdcdc; }
+.checkbox-item input { accent-color: #70bc87; width: 18px; height: 18px; flex-shrink: 0; }
+.checkbox-item:has(input:checked) { background: #70bc87; color: white; }
+.helper-text { font-size: 14px; color: #333; margin-top: -4px; margin-bottom: 12px; line-height: 1.4; }
+
+button.primary-btn { margin-top: 20px; width: 100%; padding: 14px; border: none; background: #70bc87; color: white; border-radius: 25px; font-size: 16px; font-weight: 600; cursor: pointer; }
+button.primary-btn:disabled { background: #cccccc; cursor: not-allowed; }
+#thankYou { display: none; text-align: center; padding: 20px 30px; }
+input[type="text"] { width: 100%; padding: 14px; margin-top: 10px; border-radius: 12px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+
+@media (min-width: 768px) {
+  body { align-items: center; min-height: 100vh; }
+  .app { max-width: 900px; min-height: auto; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.12); }
+  .header { justify-content: space-between; flex-wrap: nowrap; }
+  .nav { justify-content: flex-end; }
+  .content { padding: 30px 70px 60px; }
+  h1 { font-size: 76px; } h2 { font-size: 46px; }
+  .question.active { max-width: 720px; margin: 0 auto; }
+  .cards-container { grid-template-columns: repeat(3, 1fr); }
+  .card { height: 180px; }
+  .woorden-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 5px;
+  background: transparent;
+}
+  button.primary-btn { max-width: 360px; display: block; margin-left: auto; margin-right: auto; }
+}
+
+.button-row { display: flex; gap: 12px; margin-top: 20px; }
+.secondary-btn { flex: 1; padding: 14px; border: none; border-radius: 25px; background: #ddd; cursor: pointer; font-size: 16px; }
+.button-row .primary-btn { flex: 1; margin-top: 0; }
+
+#choiceQuestion {
+  display: none !important;
+}
+
+.cards-container {
+  display: none !important;
+}
+
+.card {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <a href="https://ludensinclusive.com/" class="logo-link"><img src="images/Logo_LudensInclusive_range_Tekengebied 1.png" alt="Ludens Inclusive" class="logo-img" id="logo" data-hover-src="images/Logo_LudensInclusive_range_Tekengebied 1 copy.png"></a>
+    <div class="nav">
+      <a href="home.html">← Ta(A)lentenjacht Toolkit</a>
+      <a href="index.html">Dashboard voor facilitators & makers</a>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <h1>Vragenlijst</h1>
+    <h2>Deel 2: talenten ontdekt?</h2>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <p class="helper-text">Vul hier de talenten in die je tijdens het spel hebt verzameld. Hiermee maken we alleen een persoonlijke afbeelding voor jou. Dit is geen advies.</p>
+
+    <form id="form">
+      <div class="question active" id="choiceQuestion">
+        <p>Welke talentenkaartjes heb je gebruikt?</p>
+        <div class="cards-container">
+          <div class="card" data-value="competentie"><img src="assets/Competentie_illustratie.png"></div>
+          <div class="card" data-value="kracht"><img src="assets/Kracht_illustratie.png"></div>
+          <div class="card" data-value="persoonlijkheid"><img src="assets/Persoonlijkheid_illustratie.png"></div>
+        </div>
+        <input type="hidden" id="vraag6">
+      </div>
+
+      <div class="question" id="competentieVraag">
+        <p>Welke talenten heb je verzameld? Kies minimaal 1 en maximaal 5.</p>
+        <p class="helper-text">Zoek een talent of scroll door de lijst hieronder.</p>
+        <input type="text" class="zoekTalentInput" placeholder="Typ hier om sneller een talent te vinden">
+        <div class="woorden-container"></div>
+      </div>
+
+      <div class="question" id="krachtVraag">
+        <p>Welke talenten heb je verzameld? Kies minimaal 1 en maximaal 5.</p>
+        <p class="helper-text">Zoek een talent of scroll door de lijst hieronder.</p>
+        <input type="text" class="zoekTalentInput" placeholder="Typ hier om sneller een talent te vinden">
+        <div class="woorden-container"></div>
+      </div>
+
+      <div class="question" id="persoonlijkheidVraag">
+        <p>Welke talenten heb je verzameld? Kies minimaal 1 en maximaal 5.</p>
+        <p class="helper-text">Zoek een talent of scroll door de lijst hieronder.</p>
+        <input type="text" class="zoekTalentInput" placeholder="Typ hier om sneller een talent te vinden">
+        <div class="woorden-container"></div>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="secondary-btn" id="prevBtn" style="display:none;">Vorige</button>
+        <button type="button" class="primary-btn" id="nextBtn">Volgende</button>
+      </div>
+    </form>
+
+  </div>
+
+  <div id="thankYou">
+    <h2>Bedankt voor je feedback!</h2>
+    <p>Je antwoorden zijn succesvol verstuurd.</p>
+    <button type="button" class="primary-btn" onclick="gaTerug()">Terug naar Home</button>
+  </div>
+
+</div>
+
+<script>
+let gekozenType = null;
+let stap = 1;
+
+const prevBtn = document.getElementById("prevBtn");
+
+const woorden = {
+  persoonlijkheid: [
+    "Zelfvertrouwen: ik heb vertrouwen in mijzelf, ik weet dat ik het goed doe.", "Energiek: ik heb vaak zin om iets te doen, ik heb veel energie.", "Open: ik ben graag eerlijk naar andere mensen, je mag mij alles vragen.", "Geduldig: ik heb veel geduld, ik vind het niet erg om te wachten.", "Enthousiast: ik ben snel blij, ik ben snel enthousiast over iets.", "Gevoelig: ik voel snel emotie, ik heb veel gevoel.", "Moedig: ik durf veel, ik ben dapper.", "Hartelijk: ik ben aardig, ik ben gastvrij.", "Huismus: ik ben graag thuis, ik wil weinig naar buiten.", "Netjes: ik werk netjes, of mijn huis is altijd opgeruimd.", "Onzelfzuchtig: ik geef graag aan anderen, ik help anderen zonder er iets voor terug te willen.", "Temperamentvol: ik ben vol passie, ik heb veel energie en kan druk zijn.", "Timide: ik ben soms verlegen, ik kan onzeker zijn.", "Vastberaden: ik twijfel weinig, als ik iets bedenk dan ga ik dat doen.", "Traditioneel: ik doe dingen zoals ik dat vroeger ook deed, ik volg de traditie.", "Inleven: ik begrijp andere mensen goed, ik voel makkelijk mee.", "Behulpzaam: ik help graag mensen met kleine of grote problemen.", "Creatief: ik maak graag mooie dingen, ik heb originele ideeën.", "Dankbaar: ik ben blij met wat ik heb, ik ben dankbaar.", "Dromer: ik dagdroom vaak, ik fantaseer veel.", "Handig: ik ben handig, ik kan dingen maken.", "Tolerant: ik ben geduldig, ik begrijp dat alle mensen anders zijn.", "Regelvolger: ik volg graag de regels, ik doe zoals het moet.", "Grappig: ik maak graag grapjes, ik heb humor.", "Nederig: ik ben bescheiden, ik hoef niet de eerste te zijn.", "Fanatiek: ik wil graag de beste zijn, ik wil graag winnen.", "Optimistisch: ik heb hoop, ik zie vaak de positieve kant.", "Vrolijk: ik ben vaak blij, ik heb een goed humeur."
+  ],
+  kracht: [
+    "Autorijden: ik kan goed autorijden, ik weet de verkeersregels.", "Zorgzaam: ik zorg altijd goed voor andere mensen.", "Zelfregulerend: ik heb controle over mezelf, ik heb controle over mijn gedrag.", "Zelfredzaam: ik kan mezelf redden, ik heb niet altijd iemand anders nodig.", "Vriendelijk: ik ben altijd vriendelijk naar andere mensen.", "Vertalen: ik kan woorden of gesprekken makkelijk naar een andere taal vertalen.", "Verkopen: ik kan goed spullen of andere dingen verkopen.", "Vergeven: ik vergeef makkelijk, bijvoorbeeld als iemand een fout maakt.", "Toewijding: ik werk hard, ik doe altijd mijn best op werk of school.", "Technisch: ik ben goed met machines en apparaten, of met computers en programma’s.", "Sociaal: ik ben graag met andere mensen, ik vind het leuk en makkelijk om met iedereen te praten.", "Rekenen: ik kan goed sommen oplossen, ik ben goed met getallen.", "Omgaan met kritiek: ik vind het niet erg als iemand zegt dat ik iets beter kan doen.", "Nieuwsgierig: ik ben benieuwd naar nieuwe dingen, ik wil alles weten.", "Mening geven: ik zeg wat ik vind of denk, ik kan makkelijk mijn mening geven.", "Luisteren: ik kan goed luisteren naar anderen, mensen kunnen problemen aan mij vertellen.", "Liefde: ik geef liefde aan anderen, zoals mijn familie en vrienden.", "Kansen zien: ik zoek altijd naar de beste optie, ik zie welke mogelijkheden er zijn.", "Leergierig: ik wil graag leren, ik vind het leuk om te leren.", "Improviseren: ik kan makkelijk iets op het moment bedenken.", "Eigenwijs: ik vind dat ik vaak gelijk heb, ik wil graag dingen op mijn manier doen.", "Durven: ik durf veel, ook nieuwe dingen.", "Spelen: ik ben niet altijd serieus, ik vind plezier hebben belangrijk.", "Concentreren: ik kan mijn aandacht erbij houden, ik hou makkelijk focus.", "Communiceren: ik kan goed met mensen praten, mensen begrijpen wat ik zeg.", "Alert: ik let goed op, ik reageer snel.", "Afspraken maken: ik kan goed afspraken maken en kom mijn afspraken na."
+  ],
+  competentie: [
+    "Klantgericht: ik kan goed met klanten werken, ik vind de klant belangrijk.", "Plannen: ik kan goed werken met een agenda en een plan maken.", "Resultaatgericht: ik wil altijd een goed resultaat.", "Discipline: ik hou vol, ook als ik geen zin heb.", "Kritisch denken: ik denk goed na of iets echt is.", "Samenwerken: ik werk graag samen met andere mensen.", "Assertief: ik durf te zeggen wat ik wil of vind.", "Ambitie: ik weet wat ik wil bereiken, ik weet wat mijn doel is.", "Visie: ik weet wat ik wil voor mijn toekomst.", "Zelfreflectie: ik denk na over mijzelf en wat ik doe.", "Onderhandelen: ik kan onderhandelen met andere mensen.", "Netwerken: ik wil mensen leren kennen zodat we elkaar kunnen helpen.", "Omgaan met conflict: ik help bij ruzie of verschil van mening.", "Initiatief: ik begin vaak als eerste, ik zet de eerste stap.", "Flexibel: ik pas mij makkelijk aan.", "Stressbestendig: ik kan werken onder druk.", "Presenteren: ik kan goed voor een groep mensen praten.", "Oplossingsgericht: ik zoek naar de juiste oplossing.", "Detailgericht: ik werk netjes en vergeet niks.", "Ondernemen: ik wil voor mezelf werken of een eigen bedrijf hebben.", "Innovatief: ik heb vaak nieuwe ideeën.", "Delegeren: ik laat iemand anders iets doen, ik verdeel het werk.", "Besluitvaardig: ik vind kiezen niet moeilijk.", "Doelgericht: ik heb een duidelijk doel.", "Overtuigingskracht: ik kan mensen overtuigen.", "Lerend vermogen: ik leer makkelijk nieuwe dingen.", "Gemotiveerd: ik doe altijd mijn best.", "Kwaliteitsgericht: ik vind kwaliteit belangrijk."
+  ]
+};
+
+function laadWoorden(type) {
+  const question = document.querySelector(`#${type}Vraag`);
+  const container = question.querySelector(".woorden-container");
+  const zoekInput = question.querySelector(".zoekTalentInput");
+
+  container.innerHTML = "";
+  zoekInput.value = "";
+
+  function render(filter = "") {
+    container.innerHTML = "";
+    woorden[type].filter(woord => woord.split(":")[0].toLowerCase().includes(filter.toLowerCase())).forEach(woord => {
+        const talentNaam = woord.split(":")[0];
+        const label = document.createElement("label");
+        label.classList.add("checkbox-item");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = woord;
+
+        checkbox.addEventListener("change", () => {
+          const checked = question.querySelectorAll('input[type="checkbox"]:checked');
+          if (checked.length > 5) {
+            checkbox.checked = false;
+            alert("Je mag maximaal 5 talenten kiezen");
+          }
+        });
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(" " + talentNaam));
+        container.appendChild(label);
+      });
+  }
+  zoekInput.oninput = () => render(zoekInput.value);
+  render();
+}
+
+function updateProgress(step) {
+  const progress = (step / 2) * 100;
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+document.querySelectorAll(".card").forEach(card => {
+  card.onclick = () => {
+    document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    gekozenType = card.dataset.value;
+    document.getElementById("vraag6").value = gekozenType;
+  };
+});
+
+document.getElementById("nextBtn").onclick = () => {
+if (stap === 1) {
+  if (!gekozenType) { 
+    alert("Kies eerst een categorie"); 
+    return; 
+  }
+
+  const keuzeVraag = document.getElementById("choiceQuestion");
+
+  keuzeVraag.classList.remove("active");
+  keuzeVraag.style.display = "none";
+
+  document.getElementById(`${gekozenType}Vraag`).style.display = "block";
+  document.getElementById(`${gekozenType}Vraag`).classList.add("active");
+
+  laadWoorden(gekozenType);
+    updateProgress(1);
+    stap = 2;
+    prevBtn.style.display = "block";
+    return;
+  }
+  if (stap === 2) {
+    const gekozenTalenten = [];
+    document.querySelectorAll(`#${gekozenType}Vraag input[type="checkbox"]:checked`).forEach(cb => {
+      gekozenTalenten.push(cb.value);
+    });
+
+    if (gekozenTalenten.length < 1) { alert("Kies minimaal 1 talent"); return; }
+    if (gekozenTalenten.length > 5) { alert("Kies maximaal 5 talenten"); return; }
+
+    localStorage.setItem("talentenWrapped", JSON.stringify({ categorie: gekozenType, talenten: gekozenTalenten }));
+    updateProgress(2);
+    window.location.href = "talents-wrapped.html";
+  }
+};
+
+function gaTerug() { window.location.href = "home.html"; }
+updateProgress(0);
+
+prevBtn.onclick = () => {
+  if (stap === 2) {
+
+    document.getElementById(`${gekozenType}Vraag`).classList.remove("active");
+    document.getElementById(`${gekozenType}Vraag`).style.display = "none";
+
+    document.getElementById("choiceQuestion").style.display = "block";
+    document.getElementById("choiceQuestion").classList.add("active");
+    stap = 1;
+    updateProgress(0);
+    prevBtn.style.display = "none";
+  }
+};
+
+const logo = document.getElementById('logo');
+if (logo) {
+  const originalSrc = logo.src;
+  const hoverSrc = logo.dataset.hoverSrc;
+  logo.addEventListener('mouseenter', () => logo.src = hoverSrc);
+  logo.addEventListener('mouseleave', () => logo.src = originalSrc);
+}
+</script>
+</body>
+</html>
+
